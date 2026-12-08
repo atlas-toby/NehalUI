@@ -1,0 +1,51 @@
+{
+  "name": "nehal-ui",
+  "version": "0.1.0",
+  "license": "MIT",
+  "minSdk": 24,
+  "packagePrefix": "dev.nehal.ui",
+  "core": [
+    "core-motion/src/main/java/dev/nehal/ui/motion/MotionTokens.kt",
+    "core-motion/src/main/java/dev/nehal/ui/motion/NehalEasings.kt",
+    "core-motion/src/main/java/dev/nehal/ui/motion/MotionConfig.kt",
+    "core-motion/src/main/java/dev/nehal/ui/motion/TactilePhysics.kt",
+    "core-motion/src/main/java/dev/nehal/ui/motion/TactileModifiers.kt",
+    "haptics/src/main/java/dev/nehal/ui/haptics/NehalHaptics.kt"
+  ],
+  "components": [
+    {
+      "slug": "liquid-toggle",
+      "name": "LiquidToggle",
+      "category": "tactile-controls",
+      "agslEnhanced": true,
+      "minAgslApi": 33,
+      "files": [
+        "components/src/main/java/dev/nehal/ui/components/LiquidToggle.kt"
+      ],
+      "requires": ["core-motion", "haptics"]
+    },
+    {
+      "slug": "magnetic-segment-picker",
+      "name": "MagneticSegmentPicker",
+      "category": "tactile-controls",
+      "agslEnhanced": false,
+      "files": [
+        "components/src/main/java/dev/nehal/ui/components/MagneticSegmentPicker.kt"
+      ],
+      "requires": ["core-motion", "haptics"]
+    },
+    {
+      "slug": "mist-theme-transition",
+      "name": "NehalThemeTransition",
+      "category": "theme-shaders",
+      "agslEnhanced": true,
+      "minAgslApi": 33,
+      "files": [
+        "components/src/main/java/dev/nehal/ui/components/theme/NehalTheme.kt",
+        "components/src/main/java/dev/nehal/ui/components/theme/NehalThemeTransition.kt",
+        "components/src/main/java/dev/nehal/ui/components/theme/NehalThemeToggle.kt"
+      ],
+      "requires": ["core-motion", "haptics"]
+    }
+  ]
+}
