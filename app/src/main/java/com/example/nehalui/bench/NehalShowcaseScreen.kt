@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -44,8 +45,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.nehal.ui.components.GooeyCreateMenu
+import dev.nehal.ui.components.LabelInput
 import dev.nehal.ui.components.LiquidToggle
 import dev.nehal.ui.components.MagneticSegmentPicker
+import dev.nehal.ui.components.MorphSearchBar
+import dev.nehal.ui.components.RollingCounter
+import dev.nehal.ui.components.SlideToConfirm
+import dev.nehal.ui.components.VoiceNote
 import dev.nehal.ui.components.theme.NehalThemeDefaults
 import dev.nehal.ui.components.theme.NehalThemeToggle
 import dev.nehal.ui.haptics.HapticEvent
@@ -61,8 +68,8 @@ import kotlin.math.roundToInt
 /**
  * Interactive NehalUI Showcase & "The Bench" playground screen.
  *
- * Allows live gesture testing, real-time spring physics tuning, haptic profile switching,
- * misty-ink theme shader toggling, and instant Kotlin code export.
+ * Allows live gesture testing across all 8 NehalUI components, real-time spring physics tuning,
+ * haptic profile switching, misty-ink theme shader toggling, and instant Kotlin code export.
  */
 @Composable
 fun NehalShowcaseScreen(
@@ -73,19 +80,27 @@ fun NehalShowcaseScreen(
     val colors = NehalThemeDefaults.colors
     val context = LocalContext.current
 
-    var activeComponentIndex by remember { mutableIntStateOf(0) }
-    val activeComponent = ShowcaseComponent.entries[activeComponentIndex]
+    var activeComponent by remember { mutableStateOf(ShowcaseComponent.LiquidToggle) }
 
     // Interactive component demo states
     var toggleChecked by remember { mutableStateOf(true) }
     var demoSegmentIndex by remember { mutableIntStateOf(1) }
+    var voiceStatus by remember { mutableStateOf("IDLE") }
+    var counterValue by remember { mutableIntStateOf(95) }
+    var labelInputText by remember { mutableStateOf("") }
+    var labelInputPasswordMode by remember { mutableStateOf(false) }
+    var confirmCount by remember { mutableIntStateOf(0) }
+    var searchQuery by remember { mutableStateOf("") }
+    var searchExpanded by remember { mutableStateOf(false) }
+    var createMenuExpanded by remember { mutableStateOf(false) }
+    var lastCreatedItem by remember { mutableStateOf("NONE") }
 
     // Live Bench parameters
     var activePersonality by remember { mutableStateOf(MotionPersonality.Snappy) }
     var dampingRatio by remember { mutableFloatStateOf(MotionTokens.fromPersonality(MotionPersonality.Snappy).springDampingRatio) }
     var stiffness by remember { mutableFloatStateOf(MotionTokens.fromPersonality(MotionPersonality.Snappy).springStiffness) }
     var stateDuration by remember { mutableFloatStateOf(MotionTokens.fromPersonality(MotionPersonality.Snappy).stateDurationMillis.toFloat()) }
-    var cornerRadius by remember { mutableFloatStateOf(18f) }
+    var cornerRadius by remember { mutableFloatStateOf(20f) }
     var hapticProfile by remember { mutableStateOf(NehalHapticProfile.Crisp) }
 
     var copiedBanner by remember { mutableStateOf(false) }
@@ -137,9 +152,9 @@ fun NehalShowcaseScreen(
                 )
                 Text(
                     text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        "v0.1.0 // AGSL SHADER READY"
+                        "v0.1.0 // 8 BLOCKS // AGSL READY"
                     } else {
-                        "v0.1.0 // CANVAS FALLBACK"
+                        "v0.1.0 // 8 BLOCKS // CANVAS"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.inkMuted
@@ -153,13 +168,24 @@ fun NehalShowcaseScreen(
             )
         }
 
-        // Component catalog selector (dogfooding MagneticSegmentPicker)
-        MagneticSegmentPicker(
-            items = ShowcaseComponent.entries.map { it.title },
-            selectedIndex = activeComponentIndex,
-            onSelectedIndexChange = { activeComponentIndex = it },
-            hapticProfile = hapticProfile
-        )
+        // Scrollable component catalog selector
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ShowcaseComponent.entries.forEach { component ->
+                StudioChip(
+                    label = component.title,
+                    selected = activeComponent == component,
+                    onClick = {
+                        activeComponent = component
+                        haptics.trigger(HapticEvent.Snap)
+                    }
+                )
+            }
+        }
 
         // Interactive Stage
         Column(
@@ -185,6 +211,12 @@ fun NehalShowcaseScreen(
                     text = when (activeComponent) {
                         ShowcaseComponent.LiquidToggle -> if (toggleChecked) "STATE: ON" else "STATE: OFF"
                         ShowcaseComponent.MagneticSegmentPicker -> "INDEX: $demoSegmentIndex"
+                        ShowcaseComponent.VoiceNote -> "VOICE: $voiceStatus"
+                        ShowcaseComponent.RollingCounter -> "VALUE: $counterValue"
+                        ShowcaseComponent.LabelInput -> if (labelInputPasswordMode) "MODE: PASSWORD" else "MODE: EMAIL"
+                        ShowcaseComponent.SlideToConfirm -> "CONFIRMED: $confirmCount"
+                        ShowcaseComponent.MorphSearchBar -> if (searchExpanded) "OPEN" else "COLLAPSED"
+                        ShowcaseComponent.GooeyCreateMenu -> "LAST: $lastCreatedItem"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.ink
@@ -194,11 +226,11 @@ fun NehalShowcaseScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(148.dp)
+                    .heightIn(min = 164.dp)
                     .clip(RoundedCornerShape(14.dp))
                     .background(colors.canvas.copy(alpha = 0.65f))
                     .border(1.dp, colors.hairline.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = 16.dp, vertical = 20.dp),
                 contentAlignment = Alignment.Center
             ) {
                 when (activeComponent) {
@@ -224,6 +256,88 @@ fun NehalShowcaseScreen(
                             cornerRadius = cornerRadius.roundToInt().dp
                         )
                     }
+
+                    ShowcaseComponent.VoiceNote -> {
+                        VoiceNote(
+                            onRecordingComplete = { ms -> voiceStatus = "CLIP ${ms / 1000}S" },
+                            onRecordingCancelled = { voiceStatus = "CANCELLED" },
+                            onDiscard = { voiceStatus = "IDLE" },
+                            tokens = liveTokens,
+                            hapticProfile = hapticProfile,
+                            cornerRadius = cornerRadius.roundToInt().coerceAtMost(28).dp
+                        )
+                    }
+
+                    ShowcaseComponent.RollingCounter -> {
+                        RollingCounter(
+                            value = counterValue,
+                            onValueChange = { counterValue = it },
+                            tokens = liveTokens,
+                            hapticProfile = hapticProfile,
+                            cornerRadius = cornerRadius.roundToInt().coerceAtMost(28).dp
+                        )
+                    }
+
+                    ShowcaseComponent.LabelInput -> {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            LabelInput(
+                                value = labelInputText,
+                                onValueChange = { labelInputText = it },
+                                label = if (labelInputPasswordMode) "Password" else "Email",
+                                isPassword = labelInputPasswordMode,
+                                tokens = liveTokens,
+                                hapticProfile = hapticProfile,
+                                cornerRadius = cornerRadius.roundToInt().coerceAtMost(26).dp
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                StudioChip(
+                                    label = "Email",
+                                    selected = !labelInputPasswordMode,
+                                    onClick = { labelInputPasswordMode = false }
+                                )
+                                StudioChip(
+                                    label = "Password",
+                                    selected = labelInputPasswordMode,
+                                    onClick = { labelInputPasswordMode = true }
+                                )
+                            }
+                        }
+                    }
+
+                    ShowcaseComponent.SlideToConfirm -> {
+                        SlideToConfirm(
+                            onConfirm = { confirmCount++ },
+                            tokens = liveTokens,
+                            hapticProfile = hapticProfile,
+                            cornerRadius = cornerRadius.roundToInt().coerceAtMost(28).dp
+                        )
+                    }
+
+                    ShowcaseComponent.MorphSearchBar -> {
+                        MorphSearchBar(
+                            query = searchQuery,
+                            onQueryChange = { searchQuery = it },
+                            expanded = searchExpanded,
+                            onExpandedChange = { searchExpanded = it },
+                            tokens = liveTokens,
+                            hapticProfile = hapticProfile,
+                            cornerRadius = cornerRadius.roundToInt().coerceAtMost(24).dp
+                        )
+                    }
+
+                    ShowcaseComponent.GooeyCreateMenu -> {
+                        GooeyCreateMenu(
+                            expanded = createMenuExpanded,
+                            onExpandedChange = { createMenuExpanded = it },
+                            onItemSelected = { item -> lastCreatedItem = item.label.uppercase(Locale.US) },
+                            tokens = liveTokens,
+                            hapticProfile = hapticProfile,
+                            cornerRadius = cornerRadius.roundToInt().coerceAtLeast(10).dp
+                        )
+                    }
                 }
             }
 
@@ -233,6 +347,18 @@ fun NehalShowcaseScreen(
                         "Tap, press and hold to stretch, drag past edges for rubber-banding, or flick to fling."
                     ShowcaseComponent.MagneticSegmentPicker ->
                         "Tap any tab or scrub continuously across segments to feel magnetic stretch and detents."
+                    ShowcaseComponent.VoiceNote ->
+                        "Press and hold to record live waveform bars, slide left to cancel, or release to play and scrub."
+                    ShowcaseComponent.RollingCounter ->
+                        "Tap or hold -/+ buttons, or drag vertically across the odometer digits to scrub values."
+                    ShowcaseComponent.LabelInput ->
+                        "Tap to focus and watch each label character wave into the top border cutout."
+                    ShowcaseComponent.SlideToConfirm ->
+                        "Drag the grip across the capsule past the threshold to trigger the takeover confirmation."
+                    ShowcaseComponent.MorphSearchBar ->
+                        "Tap the circular magnifying glass to spring-morph into an inline search pill."
+                    ShowcaseComponent.GooeyCreateMenu ->
+                        "Tap + Create to morph into a staggered action menu; select any item to collapse."
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.inkMuted
@@ -306,7 +432,7 @@ fun NehalShowcaseScreen(
                 label = "Corner Radius",
                 valueText = "${cornerRadius.roundToInt()} dp",
                 value = cornerRadius,
-                valueRange = 4f..24f,
+                valueRange = 4f..28f,
                 onValueChange = { cornerRadius = it }
             )
 
@@ -416,7 +542,7 @@ private fun StudioChip(
             .background(if (selected) colors.accent else colors.surfaceElevated)
             .border(1.dp, if (selected) colors.accent else colors.hairline, shape)
             .clickable(onClick = onClick)
-            .padding(vertical = 9.dp, horizontal = 6.dp)
+            .padding(vertical = 9.dp, horizontal = 12.dp)
     ) {
         Text(
             text = label,

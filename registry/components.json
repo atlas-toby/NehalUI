@@ -35,6 +35,66 @@
       "requires": ["core-motion", "haptics"]
     },
     {
+      "slug": "voice-note",
+      "name": "VoiceNote",
+      "category": "media-capture",
+      "agslEnhanced": false,
+      "files": [
+        "components/src/main/java/dev/nehal/ui/components/VoiceNote.kt"
+      ],
+      "requires": ["core-motion", "haptics"]
+    },
+    {
+      "slug": "rolling-counter",
+      "name": "RollingCounter",
+      "category": "tactile-controls",
+      "agslEnhanced": false,
+      "files": [
+        "components/src/main/java/dev/nehal/ui/components/RollingCounter.kt"
+      ],
+      "requires": ["core-motion", "haptics"]
+    },
+    {
+      "slug": "label-input",
+      "name": "LabelInput",
+      "category": "inputs",
+      "agslEnhanced": false,
+      "files": [
+        "components/src/main/java/dev/nehal/ui/components/LabelInput.kt"
+      ],
+      "requires": ["core-motion", "haptics"]
+    },
+    {
+      "slug": "slide-to-confirm",
+      "name": "SlideToConfirm",
+      "category": "tactile-controls",
+      "agslEnhanced": false,
+      "files": [
+        "components/src/main/java/dev/nehal/ui/components/SlideToConfirm.kt"
+      ],
+      "requires": ["core-motion", "haptics"]
+    },
+    {
+      "slug": "morph-search-bar",
+      "name": "MorphSearchBar",
+      "category": "inputs",
+      "agslEnhanced": false,
+      "files": [
+        "components/src/main/java/dev/nehal/ui/components/MorphSearchBar.kt"
+      ],
+      "requires": ["core-motion", "haptics"]
+    },
+    {
+      "slug": "gooey-create-menu",
+      "name": "GooeyCreateMenu",
+      "category": "menus",
+      "agslEnhanced": false,
+      "files": [
+        "components/src/main/java/dev/nehal/ui/components/GooeyCreateMenu.kt"
+      ],
+      "requires": ["core-motion", "haptics"]
+    },
+    {
       "slug": "mist-theme-transition",
       "name": "NehalThemeTransition",
       "category": "theme-shaders",

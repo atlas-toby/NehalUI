@@ -31,15 +31,17 @@ class BenchCodeGeneratorTest {
     }
 
     @Test
-    fun generatesMagneticSegmentPickerSnippet() {
-        val code = BenchCodeGenerator.generate(
-            component = ShowcaseComponent.MagneticSegmentPicker,
-            tokens = MotionTokens(),
-            cornerRadiusDp = 14,
-            hapticProfile = NehalHapticProfile.Crisp
-        )
-
-        assertTrue(code.contains("MagneticSegmentPicker("))
-        assertTrue(code.contains("NehalHapticProfile.Crisp"))
+    fun generatesSnippetsForAllShowcaseComponents() {
+        val tokens = MotionTokens()
+        ShowcaseComponent.entries.forEach { component ->
+            val code = BenchCodeGenerator.generate(
+                component = component,
+                tokens = tokens,
+                cornerRadiusDp = 20,
+                hapticProfile = NehalHapticProfile.Crisp
+            )
+            assertTrue("Missing cornerRadius in ${component.name}", code.contains("cornerRadius = 20.dp"))
+            assertTrue("Missing hapticProfile in ${component.name}", code.contains("NehalHapticProfile.Crisp"))
+        }
     }
 }
